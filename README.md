@@ -1,141 +1,123 @@
 # QwenChip8Web
 
-QwenChip8Web is a browser-portable CHIP-8 emulator: a web copy of the
-[QwenChip8](../QwenChip8) desktop emulator with the same core feature set. It
-runs in any evergreen browser, is hostable as plain static files, and keeps
-the verified emulation core intact — the Python core is copied verbatim from
-QwenChip8 and runs in the browser via [Pyodide](https://pyodide.org) (CPython
-compiled to WebAssembly).
+**QwenChip8Web** is a browser-based [CHIP-8](https://en.wikipedia.org/wiki/CHIP-8) emulator with a built-in interactive debugger. It runs directly in any modern desktop web browser as plain static files — with no build step, no backend server, and no external CDN required.
 
-## Features
+> This entire application was created with **Qwen4-35b-A3b**.
 
-- **Emulation core** faithful to Cowgod's CHIP-8 Technical Reference (the
-  verbatim QwenChip8 core: CPU, registers, 4 KB RAM, 16-level stack, timers,
-  64×32 display, 16-key input, seeded RNG).
-- **Display**: 64×32 at 2:1 aspect, integer (crisp) and smooth (two-stage
-  resampled) scaling, fixed two-color palette.
-- **ROM loading**: a bundled library (12 ROMs, listed from a SHA-256
-  manifest) plus opening any `.ch8`/`.c8`/`.rom`/`.bin` file from disk;
-  invalid or oversized ROMs produce a graceful error and keep the previous
-  ROM.
-- **Controls**: Run / Pause / Reset, plus debug-only Step-into (paused, with
-  a ROM).
-- **Keyboard input**: standard QWERTY→hex mapping (keyboard only; no touch).
-- **Speed control**: slider + numeric entry (0.1×–100×) scaling CPU and
-  timers uniformly.
-- **Debugger**: registers (V0–VF, I, PC), 4 KB memory view, disassembly with
-  PC highlight and plain-English opcode explanations (level 2), 16-level
-  stack, delay/sound timers and live keypad state, breakpoints, watchpoints.
-  Register/memory/timer edits apply only while paused.
-- **Settings persistence**: speed, scaling mode, GUI tick rate, sprite
-  Y-wrap quirk, and debugger panel layout survive reloads (localStorage);
-  corrupt stored data falls back to validated defaults.
+![QwenChip8Web running Timendus' CHIP-8 test suite with the debugger sidebar open](docs/Screenshot.png)
 
-## Quick start
+## What It Does
 
-No build step. Serve the repository with any static file server:
+- **Accurate CHIP-8 emulation** following Cowgod's CHIP-8 Technical Reference: 64×32 monochrome display, 4 KB memory, registers (`V0`–`VF`, `I`, `PC`), 16-level stack, delay/sound timers, and 16-key hexadecimal keypad.
+- **Ready-to-play ROM library**: includes 12 bundled ROMs (7 classic games plus 5 Timendus conformance test ROMs) and supports opening your own `.ch8`, `.c8`, `.rom`, or `.bin` files from disk.
+- **Playback & display controls**: **Run**, **Pause**, and **Reset**, adjustable speed (`0.1×`–`100×`), display **Size** slider (`25%`–`100%`), crisp **Integer** or **Smooth** scaling, configurable GUI tick rate (`30`–`240 Hz`), and a **Sprite Y-wrap quirk** toggle. Preferences are saved automatically in your browser.
+- **Integrated live debugger**: toggleable panels for **Registers**, **Memory**, **Disassembly** (with plain-English opcode explanations), **Stack**, **Timers & Keys**, **Breakpoints**, and **Watchpoints**, plus single-instruction **Step** execution and live editing while paused.
+- **Self-contained & offline-capable**: ships with a bundled WebAssembly Python runtime ([Pyodide](https://pyodide.org)) in `vendor/pyodide/`, so once loaded in your browser it continues working offline.
 
-```bash
-python3 -m http.server 8000
-```
+## Download and Launch
 
-Then open <http://localhost:8000>. The emulator runtime loads once (the
-vendored Pyodide WebAssembly runtime is ~11 MB) and is cached by the browser
-afterwards.
+No build step or package installation is needed to run the emulator.
 
-`file://` does not work: the runtime and core sources must be served over
-HTTP.
+### 1. Download the project
 
-**Viewport support:** desktop viewports ≥640×480 (verified by the e2e suite,
-including window-resize steps). Below that the layout degrades: the
-fixed-width debugger sidebar clips horizontally and the control bar can clip
-vertically; nothing crashes.
+Choose either option:
 
-## Hosting
+- **Download ZIP:** Download the repository archive (for example, **Code → Download ZIP** on the repository page), extract it, and open a terminal inside the extracted `QwenChip8Web` folder.
+- **Clone with Git:**
+  ```bash
+  git clone <repository-url>
+  cd QwenChip8Web
+  ```
 
-The site is pure static files — drop it on any static host (GitHub Pages,
-Netlify, nginx, object storage, …). The Pyodide runtime is vendored under
-`vendor/pyodide/`, so the deployment is self-contained and keeps working
-offline once loaded; no CDN or server-side code is required.
+### 2. Start a local web server
 
-## Keyboard controls
+Because browsers restrict loading WebAssembly modules and local ROM files over `file://`, opening `index.html` directly from your file manager will not work. Instead, serve the project folder with any local static web server:
 
-The CHIP-8 hexadecimal keypad maps to standard QWERTY positions by physical
-key (Shift/Ctrl do not change the mapping):
+- **Python 3** (macOS / Linux):
+  ```bash
+  python3 -m http.server 8000
+  ```
+- **Python 3** (Windows):
+  ```powershell
+  py -m http.server 8000
+  ```
+- **Node.js** (alternative if you do not have Python):
+  ```bash
+  npx --yes http-server -p 8000
+  ```
+- **VS Code** (alternative): Open the `QwenChip8Web` folder in VS Code and launch `index.html` using the **Live Server** extension.
+
+### 3. Open the emulator in your browser
+
+Navigate to:
+
+<http://localhost:8000>
+
+On first launch, the status bar at the top left displays `Starting emulator…` for a few seconds while the bundled ~11 MB WebAssembly runtime loads, then switches to **Ready**. Your browser caches the runtime for faster startup next time.
+
+> **Browser & viewport requirements:** Works in any modern desktop browser (Chrome, Firefox, Edge, Safari) with a viewport of at least `640×480` and a physical keyboard (touch controls are not provided).
+
+## How to Use
+
+### Loading and playing a ROM
+
+1. Choose a bundled game or test ROM from the **ROM** dropdown, or click **Open ROM…** to load any `.ch8`, `.c8`, `.rom`, or `.bin` file from your computer.
+2. Click **Run** to start execution. *(Loaded ROMs start paused at `0x200` so you can either jump straight into playing or inspect the program first.)*
+3. Use the bottom control bar to adjust your session:
+   - **Run / Pause / Reset** — control execution or restart the current ROM.
+   - **Speed (`0.1×`–`100×`)** — slow down or speed up both CPU execution and timers together.
+   - **Size (`25%`–`100%`)** — resize the CHIP-8 screen within the viewport.
+   - **Settings…** — choose **Integer (crisp)** or **Smooth** display scaling, set the GUI tick rate (`30`–`240 Hz`), or toggle the **Sprite Y-wrap quirk** (kept off by default so bottom-edge sprites clip cleanly).
+
+### Keyboard controls
+
+The original CHIP-8 16-key hexadecimal keypad maps to the left side of a standard QWERTY keyboard by physical key position (holding Shift or Ctrl does not alter the mapping):
 
 ```text
-1 2 3 4     →     1 2 3 C
-Q W E R     →     4 5 6 D
-A S D F     →     7 8 9 E
-Z X C V     →     A 0 B F
+Keyboard        CHIP-8 Keypad
+1 2 3 4    →    1 2 3 C
+Q W E R    →    4 5 6 D
+A S D F    →    7 8 9 E
+Z X C V    →    A 0 B F
 ```
 
-Held keys are auto-repeat-stable, and every held key is released when the
-page loses focus. Keys typed into debugger fields never reach the emulator.
+- Held keys ignore OS key-repeat flicker and are automatically released if the browser tab loses focus.
+- Typing into any debugger input field never triggers gameplay keys.
 
-## ROMs
+### Using the debugger
 
-The bundled library lives in `roms/` (Timendus conformance ROMs plus the
-curated game set; provenance and SHA-256 values in `roms/README.md` and
-`roms/roms.json`). Licensing was settled for internal use in the original
-project; **review it before sharing this build publicly**.
+The **Debugger** sidebar on the right lets you inspect and modify the virtual machine as programs run:
 
-## Development
+- Use the checkboxes at the top of the sidebar to show or hide **Registers**, **Memory**, **Disassembly**, **Stack**, **Timers & Keys**, **Breakpoints**, and **Watchpoints**.
+- Click **Pause**, then **Step** to execute one instruction at a time while watching the disassembly view and plain-English opcode explanations update.
+- While paused, you can edit register values, memory bytes, and timers directly.
 
-Requirements: Python 3.14+, Node 24+.
+### Bundled ROMs
+
+The `roms/` directory includes 12 ready-to-run programs:
+
+- **Games:** *Blitz*, *Lunar Lander*, *Pong*, *Slide*, *Space Invaders*, *Tetris*, and *Wall*.
+- **Conformance & logo tests:** Timendus' CHIP-8 test suite (`1-chip8-logo`, `2-ibm-logo`, `3-corax+`, `4-flags`, `6-keypad`).
+
+See [roms/README.md](roms/README.md) for authorship, SHA-256 checksums, and licensing details. *(Please review ROM licensing before publicly redistributing a hosted copy.)*
+
+## Hosting Online
+
+Because the app consists entirely of static files with the Pyodide runtime vendored in `vendor/pyodide/`, you can deploy the repository folder directly to any static hosting provider — such as GitHub Pages, Netlify, Cloudflare Pages, or nginx — without a build step or server-side code.
+
+## Development & Tests
+
+If you want to modify the emulator or run its test suites (requires Python 3.14+ and Node.js 24+):
 
 ```bash
-# Core (Python) tests — 272 tests
+# Python core tests
 python3.14 -m venv .venv
 .venv/bin/pip install pytest==9.2.0 ruff==0.17.7
 .venv/bin/pytest
 
-# JS logic tests
-npm test                      # node --test web-tests/*.test.mjs
-
-# Bridge integration smoke (Node + Pyodide)
+# JavaScript unit tests and Node/Pyodide smoke test
+npm test
 npm run smoke
-
-# Refresh the vendored Pyodide runtime / regenerate the ROM manifest
-bash tools/fetch-pyodide.sh
-python3 tools/make-roms-manifest.py
-
-# End-to-end browser tests (headless Chromium via Playwright)
-npm install                   # includes playwright
-npx playwright install chromium
-python3 -m http.server 8017 & # serve the repo root
-PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers node --test e2e/e2e.test.mjs
 ```
 
-## Project layout
-
-```text
-index.html, css/app.css   the static shell
-js/app.js                 bootstrap + wiring (tick loop, keyboard, controls)
-js/bridge.js              Pyodide MEMFS loader + MachineBridge (JS↔Python API)
-js/panels/                debugger panels (registers, memory, disassembly, …)
-js/                       DOM-free logic modules (keyboard, geometry, settings, …)
-chip8/                    the emulation core — verbatim QwenChip8 core (see note)
-roms/                     bundled ROMs + roms.json manifest
-vendor/pyodide/           vendored Pyodide 0.28.2 runtime
-tests/                    Python core tests (pytest)
-web-tests/                JS logic tests (node --test)
-e2e/                      headless-browser end-to-end tests
-docs/                     design doc + manual acceptance checklist
-```
-
-## Note on the emulation core
-
-`chip8/` is a verbatim copy of the QwenChip8 core with one documented
-addition: `from __future__ import annotations` in `chip8/core/debug.py`.
-Every Pyodide release (through 0.29.x) ships Python 3.13, and `WatchTarget`'s
-class-body methods annotate their return type as `WatchTarget` — a forward
-reference that needs Python 3.14's deferred annotation evaluation (PEP 649).
-The shim is behavior-preserving (nothing in the core introspects annotations
-at runtime) and harmless on 3.14: the pytest suite passes on both. The
-Node smoke test verifies the core under Pyodide's 3.13.
-
-## Docs
-
-- `docs/design.md` — intent, goals, constraints, approaches, decisions.
-- `docs/manual-acceptance.md` — the owner acceptance checklist.
+Additional project documentation is available in [docs/design.md](docs/design.md) and [docs/manual-acceptance.md](docs/manual-acceptance.md).
