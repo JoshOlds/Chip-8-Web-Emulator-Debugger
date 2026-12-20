@@ -110,6 +110,16 @@ filenames and bytes are retained.
 
 Because the app consists entirely of static files with the Pyodide runtime vendored in `vendor/pyodide/`, you can deploy the repository folder directly to any static hosting provider — such as GitHub Pages, Netlify, Cloudflare Pages, or nginx — without a build step or server-side code.
 
+### GitHub Pages
+
+This repository includes [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml), which assembles and deploys only the browser app assets:
+
+1. Push `main` to GitHub or run the **Deploy to GitHub Pages** workflow manually.
+2. In the repository on GitHub, open **Settings → Pages**.
+3. Set **Source** to **GitHub Actions**.
+
+The workflow deploys `index.html`, `css/`, `js/`, `chip8/`, `roms/`, and `vendor/pyodide/` to the GitHub Pages artifact. It also adds `.nojekyll` so GitHub does not run Jekyll over the application files.
+
 ## License
 
 The original QwenChip8Web source and documentation are licensed under the

@@ -1,0 +1,15 @@
+# Legacy Jekyll Pages fallback configuration.
+# The recommended GitHub Actions workflow bypasses Jekyll and publishes
+# the static app artifact directly.
+exclude:
+  - .github
+  - .gitignore
+  - .venv
+  - .pw-browsers
+  - node_modules
+  - tests
+  - web-tests
+  - tools
+  - package.json
+  - pyproject.toml
+  - docs/superpowers
