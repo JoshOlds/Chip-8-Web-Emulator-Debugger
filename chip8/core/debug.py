@@ -8,6 +8,13 @@ in `Machine` (architecture §8); this module is vocabulary only.
 Standard library only; it never imports Qt (spec `core-isolation`).
 """
 
+# Python 3.13 compatibility shim (the Pyodide runtime ships 3.13): PEP 649
+# deferred annotation evaluation is 3.14+, and `WatchTarget`'s class-body
+# methods annotate their return as `WatchTarget` — a forward reference that
+# only imports on 3.14+ without this. Behavior-preserving: nothing in the
+# core introspects annotations at runtime.
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import Enum
 
