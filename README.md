@@ -1,5 +1,7 @@
 # QwenChip8Web
 
+**Try it online:** [GitHub Pages — QwenChip8Web](https://josholds.github.io/Chip-8-Web-Emulator-Debugger/)
+
 **QwenChip8Web** is a browser-based [CHIP-8](https://en.wikipedia.org/wiki/CHIP-8) emulator with a built-in interactive debugger. It runs directly in any modern desktop web browser as plain static files — with no build step, no backend server, and no external CDN required.
 
 > This entire application was created with **Qwen4-35b-A3b**.
