@@ -2,6 +2,7 @@
 name = "qwenchip8web"
 version = "0.1.0"
 description = "Browser-portable CHIP-8 emulator with GUI, debugger, and educational capabilities (web port of QwenChip8)"
+license = "MIT"
 requires-python = ">=3.14"
 
 [dependency-groups]

@@ -1,8 +1,8 @@
 # QwenChip8Web — Design
 
-**Status:** Written by the agent for autonomous execution. The product owner delegated this project on 2026-12-19: no OpenSpec governance, no approval gates, keyboard-only, hostable, bundled ROMs kept.
+**Status:** Written by the agent for autonomous execution. The product owner delegated this project on 2026-12-19: no OpenSpec governance, no approval gates, keyboard-only, hostable, bundled ROMs kept and publicly redistributable under their recorded third-party terms.
 **Date:** 2026-12-19
-**Derived from:** QwenChip8 `docs/product-requirements.md` v1 and `docs/architecture.md` (the feature-set parity target), plus the product owner's 2026-12-19 instructions: a new copy of the project, same core feature set, portable and accessible in a web browser; intended to be hostable; audience undecided (may stay private); licensing not a concern for now; no touch input; operate autonomously.
+**Derived from:** QwenChip8 `docs/product-requirements.md` v1 and `docs/architecture.md` (the feature-set parity target), plus the product owner's 2026-12-19 instructions: a new copy of the project, same core feature set, portable and accessible in a web browser; intended for GitHub hosting and public static deployment, subject to the bundled-ROM attribution and redistribution terms documented in `THIRD_PARTY_NOTICES.md`; no touch input; operate autonomously.
 
 ---
 

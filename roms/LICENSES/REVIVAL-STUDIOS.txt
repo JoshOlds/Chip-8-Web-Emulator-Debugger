@@ -1,0 +1,19 @@
+Revival Studios CHIP-8 Program Pack
+Title: Chip-8 Program Pack
+Author: Revival Studios
+Last updated: 16/04/2011
+
+The upstream pack README states:
+
+"This package can be freely distributed in its original form."
+
+Source mirror:
+https://github.com/kripod/chip8-roms
+
+Upstream package README:
+https://raw.githubusercontent.com/kripod/chip8-roms/master/README
+
+The individual files in this project were copied unchanged from the upstream
+`games/` directory. Original filenames are retained to preserve per-author
+attribution. The distribution grant above should be read as applying to those
+files in their original, unmodified binary form.

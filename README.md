@@ -99,11 +99,24 @@ The `roms/` directory includes 12 ready-to-run programs:
 - **Games:** *Blitz*, *Lunar Lander*, *Pong*, *Slide*, *Space Invaders*, *Tetris*, and *Wall*.
 - **Conformance & logo tests:** Timendus' CHIP-8 test suite (`1-chip8-logo`, `2-ibm-logo`, `3-corax+`, `4-flags`, `6-keypad`).
 
-See [roms/README.md](roms/README.md) for authorship, SHA-256 checksums, and licensing details. *(Please review ROM licensing before publicly redistributing a hosted copy.)*
+See [roms/README.md](roms/README.md) for authorship and SHA-256 checksums, and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for redistribution terms and
+license links. The bundled Timendus test ROMs are distributed under GPL-3.0,
+the revival-pack game ROMs are distributed under the pack's published
+"freely distributable in its original form" notice, and all original ROM
+filenames and bytes are retained.
 
 ## Hosting Online
 
 Because the app consists entirely of static files with the Pyodide runtime vendored in `vendor/pyodide/`, you can deploy the repository folder directly to any static hosting provider — such as GitHub Pages, Netlify, Cloudflare Pages, or nginx — without a build step or server-side code.
+
+## License
+
+The original QwenChip8Web source and documentation are licensed under the
+[MIT License](LICENSE). This MIT license does not replace the third-party
+licenses or redistribution terms for bundled ROM files and vendored
+dependencies. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[roms/README.md](roms/README.md) for details.
 
 ## Development & Tests
 

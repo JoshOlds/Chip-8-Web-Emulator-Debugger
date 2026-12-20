@@ -33,11 +33,23 @@ Raw download URLs:
 
 ### License and attribution (test ROMs)
 
-The suite is copyright the Timendus chip8-test-suite authors and licensed
-under the GNU General Public License v3 (see the repository `LICENSE`).
-Per requirements §5.2 and architecture decision record #7, the ROMs are used
-for internal verification only and are not redistributed as part of this
-project.
+The Timendus `chip8-test-suite` repository explicitly licenses the suite under
+GNU GPL-3.0. This project redistributes the five selected, unchanged suite ROM
+binaries as part of the public GitHub project and keeps the upstream GPL text
+at [`LICENSES/TIMENDUS-CHIP8-TEST-SUITE-GPL-3.0.txt`](LICENSES/TIMENDUS-CHIP8-TEST-SUITE-GPL-3.0.txt).
+
+`3-corax+.ch8` is Timendus' adaptation of corax89's opcode test. Its upstream
+source is MIT-licensed; the MIT text is retained at
+[`LICENSES/CORAX89-MIT.txt`](LICENSES/CORAX89-MIT.txt), while the adapted ROM
+is distributed as part of the GPL-3.0 Timendus suite.
+
+`2-ibm-logo.ch8` is an unattributed classic IBM-logo ROM reimplemented by
+Timendus. Timendus says the original author is unknown. The file is distributed
+through the GPL-3.0-licensed suite; no stronger attribution is available for
+the original program.
+
+The repository's public redistributable copies are also summarized in
+[`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
 ### SHA-256 hashes at acquisition
 
@@ -150,8 +162,13 @@ chip-8-database SHA-1 catalog.
 ### License and attribution (gameplay ROMs)
 
 The Revival Studios CHIP-8 pack is freely distributable in its original
-form; each game belongs to its author (Blitz and Space Invaders: David
-Winter; Pong: Paul Vervalin; Tetris: Fran Dachille; Lunar Lander: Udo Pernisz;
-Wall: David Winter; Slide: Joyce Weisbecker). Per requirements §5.2
-and architecture decisions #8 and #11, the ROMs are used for internal
-verification and gameplay only, and original filenames are preserved.
+form. This project makes the seven bundled game ROMs available online in that
+unchanged form, with original filenames and byte content preserved. The exact
+upstream notice is retained at
+[`LICENSES/REVIVAL-STUDIOS.txt`](LICENSES/REVIVAL-STUDIOS.txt); the broader
+redistribution summary is in
+[`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+
+Each game remains associated with its original author: Blitz and Space Invaders
+belong to David Winter; Pong to Paul Vervalin; Tetris to Fran Dachille; Lunar
+Lander to Udo Pernisz; Wall to David Winter; and Slide to Joyce Weisbecker.
