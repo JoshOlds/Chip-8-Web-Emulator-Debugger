@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Browser-portable CHIP-8 emulator with debugger (web port of QwenChip8)",
   "scripts": {
-    "test": "node --test web-tests/",
+    "test": "node --test web-tests/*.test.mjs",
     "smoke": "node tools/smoke-node.mjs"
   },
   "devDependencies": {
