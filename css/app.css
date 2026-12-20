@@ -382,6 +382,10 @@ button:disabled {
   color: var(--accent);
 }
 
+.memory-grid td.i {
+  color: #60c0e0;
+}
+
 /* disassembly panel */
 
 .disasm-table {
