@@ -161,7 +161,7 @@ test('the app boots, plays a ROM, and the debugger works end to end', async () =
 test('layout fits the viewport and the control bar stays visible', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const [width, height] of [[3440, 1440], [1400, 900]]) {
+    for (const [width, height] of [[3440, 1440], [1920, 1080], [1400, 900], [800, 500], [640, 480]]) {
       const page = await browser.newPage({ viewport: { width, height } });
       await boot(page);
       const metrics = await page.evaluate(() => {
@@ -170,7 +170,9 @@ test('layout fits the viewport and the control bar stays visible', async () => {
         const controls = document.getElementById('controls').getBoundingClientRect();
         return {
           scrollH: document.body.scrollHeight,
+          scrollW: document.body.scrollWidth,
           innerH: window.innerHeight,
+          innerW: window.innerWidth,
           canvas: [canvas.top, canvas.bottom],
           wrap: [wrap.top, wrap.bottom],
           controls: [controls.top, controls.bottom],
@@ -182,6 +184,10 @@ test('layout fits the viewport and the control bar stays visible', async () => {
         `page scrolls ${where}: scrollHeight ${metrics.scrollH} > ${metrics.innerH}`,
       );
       assert.ok(
+        metrics.scrollW <= metrics.innerW + 1,
+        `page scrolls horizontally ${where}: scrollWidth ${metrics.scrollW} > ${metrics.innerW}`,
+      );
+      assert.ok(
         metrics.controls[1] <= metrics.innerH + 1 && metrics.controls[0] >= -1,
         `control bar not fully visible ${where}: ${JSON.stringify(metrics.controls)}`,
       );
@@ -189,6 +195,42 @@ test('layout fits the viewport and the control bar stays visible', async () => {
         metrics.canvas[0] >= metrics.wrap[0] - 1 && metrics.canvas[1] <= metrics.wrap[1] + 1,
         `canvas cut off by the wrap ${where}: ${JSON.stringify(metrics.canvas)} vs ${JSON.stringify(metrics.wrap)}`,
       );
+      await page.close();
+    }
+
+    // Resize step: the layout must recompute cleanly when the window changes.
+    {
+      const page = await browser.newPage({ viewport: { width: 3440, height: 1440 } });
+      await boot(page);
+      for (const [width, height] of [[1400, 900], [3440, 1440], [800, 500]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(250);
+        const metrics = await page.evaluate(() => {
+          const canvas = document.getElementById('screen').getBoundingClientRect();
+          const wrap = document.getElementById('screen-wrap').getBoundingClientRect();
+          const controls = document.getElementById('controls').getBoundingClientRect();
+          return {
+            scrollH: document.body.scrollHeight,
+            innerH: window.innerHeight,
+            canvas: [canvas.top, canvas.bottom],
+            wrap: [wrap.top, wrap.bottom],
+            controls: [controls.top, controls.bottom],
+          };
+        });
+        const where = `after resize to ${width}x${height}`;
+        assert.ok(
+          metrics.scrollH <= metrics.innerH + 1,
+          `page scrolls ${where}: ${metrics.scrollH} > ${metrics.innerH}`,
+        );
+        assert.ok(
+          metrics.controls[1] <= metrics.innerH + 1,
+          `control bar not fully visible ${where}`,
+        );
+        assert.ok(
+          metrics.canvas[0] >= metrics.wrap[0] - 1 && metrics.canvas[1] <= metrics.wrap[1] + 1,
+          `canvas cut off ${where}`,
+        );
+      }
       await page.close();
     }
   } finally {

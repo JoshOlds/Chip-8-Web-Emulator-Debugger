@@ -22,7 +22,7 @@ Three owner-requested changes to the web app's layout behavior:
 
 ## 3. Goals / Non-goals
 
-**Goals:** play area fits the viewport on any monitor; owner-controlled display size (25–100% of the available box) persisted in settings; control bar always visible; explanation pane height constant; no page scrolling at any viewport; rest of the GUI unchanged by resizing.
+**Goals:** play area fits desktop viewports ≥640×480 (the verified range); owner-controlled display size (25–100% of the available box) persisted in settings; control bar always visible; explanation pane height constant; no page scrolling at supported viewports; rest of the GUI unchanged by resizing. Below 640×480 the layout degrades gracefully — the fixed-width sidebar clips horizontally and the control bar can clip vertically — documented, never a crash.
 
 **Non-goals:** touch input; draggable column divider; overlay zoom buttons; per-panel height standardization beyond the explanation pane; theming.
 
@@ -40,7 +40,7 @@ Three owner-requested changes to the web app's layout behavior:
 - Integer scaling at a fraction floors the base integer scale (crisp pixels at any size); smooth scaling scales the fitted rectangle and keeps width = 2 × height.
 - Explanation pane fixed at 7rem with `overflow-y: auto`.
 - `body { height: 100vh; overflow: hidden }`; `main { flex: 1; min-height: 0 }`; `#screen-wrap { min-height: 0; overflow: hidden }`; `#panels { flex: 1; min-height: 0; overflow-y: auto }`; `#controls { flex: none }`.
-- Verification: e2e regression tests at 3440×1440 and 1400×900 (no page scroll, controls in viewport, canvas inside the wrap, size slider effect + persistence, constant explanation height) plus node tests for the new geometry/settings behavior.
+- Verification: e2e regression tests at 3440×1440, 1920×1080, 1400×900, 800×500, and 640×480 plus a resize step (no page scroll in either axis, controls in viewport, canvas inside the wrap, size slider effect + persistence, constant explanation height) plus node tests for the new geometry/settings behavior. Supported viewport range is ≥640×480 desktop; below that the layout degrades as described in §3.
 
 ## 6. Left to the builder
 

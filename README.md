@@ -46,6 +46,11 @@ afterwards.
 `file://` does not work: the runtime and core sources must be served over
 HTTP.
 
+**Viewport support:** desktop viewports ≥640×480 (verified by the e2e suite,
+including window-resize steps). Below that the layout degrades: the
+fixed-width debugger sidebar clips horizontally and the control bar can clip
+vertically; nothing crashes.
+
 ## Hosting
 
 The site is pure static files — drop it on any static host (GitHub Pages,

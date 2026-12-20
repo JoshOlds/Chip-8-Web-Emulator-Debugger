@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make the play area fit any viewport with an owner-controlled size slider, keep the control bar always visible, and stop disassembly-explanation jitter.
+**Goal:** Make the play area fit desktop viewports (verified ≥640×480) with an owner-controlled size slider, keep the control bar always visible, and stop disassembly-explanation jitter.
 
 **Architecture:** CSS-only layout containment (fixed-viewport flex column; sidebar scrolls internally; play box = visible space), a size fraction threaded through the existing pure `computeLayout`, a new persisted settings field, and a fixed-height explanation pane. No new modules.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- No page scrolling at any viewport; the control bar's full bounding rect stays inside the viewport.
+- No page scrolling at supported desktop viewports (≥640×480, verified by e2e including a resize step); the control bar's full bounding rect stays inside the viewport at those sizes. Below 640×480 the layout degrades (sidebar clips horizontally, control bar may clip vertically) — documented, not a crash.
 - The canvas rectangle stays inside the `#screen-wrap` rectangle (never cut off).
 - Display size: slider 25–100%, step 5, default 100; persisted as `displaySizePct` (integer 25–100, else default); resizing never changes any other widget's position or size.
 - Explanation pane height constant across selections.
