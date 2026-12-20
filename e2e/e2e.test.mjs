@@ -1,0 +1,127 @@
+// e2e/e2e.test.mjs — headless browser end-to-end checks for the assembled
+// application. Prerequisite: a static server serving the repo root at
+// http://127.0.0.1:8017 (python3 -m http.server 8017). Run with the vendored
+// browser cache: PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers node --test e2e/
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const URL = 'http://127.0.0.1:8017/index.html';
+
+async function waitReady(page) {
+  await page.waitForFunction(
+    () => document.getElementById('status').textContent === 'Ready',
+    null,
+    { timeout: 60000 },
+  );
+  // The debug hook is assigned after the (async) ROM manifest fetch.
+  await page.waitForFunction(() => window.__qwenchip8Web !== undefined, null, { timeout: 10000 });
+}
+
+test('the app boots, plays a ROM, and the debugger works end to end', async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  try {
+    await page.goto(URL);
+    await waitReady(page);
+    assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
+
+    // Empty startup: prompt visible, controls disabled, NO ROM banner.
+    assert.ok(await page.locator('#prompt').isVisible());
+    assert.ok(await page.locator('#run').isDisabled());
+    assert.ok(await page.locator('#reset').isDisabled());
+    assert.ok(await page.locator('#step').isDisabled());
+    assert.equal(await page.locator('#status-reason').textContent(), 'NO ROM');
+
+    // The bundled ROM list is populated from the manifest.
+    assert.ok((await page.locator('#rom-list option').count()) >= 12);
+
+    // Load the IBM logo from the bundled list.
+    await page.selectOption('#rom-list', '2-ibm-logo.ch8');
+    await page.waitForFunction(
+      () => document.getElementById('prompt').hidden === true,
+      null, { timeout: 10000 },
+    );
+    assert.ok(await page.locator('#run').isEnabled());
+    assert.ok(await page.locator('#step').isEnabled());
+    assert.equal(await page.locator('#status-reason').textContent(), 'PAUSED');
+
+    // Step-into advances exactly one instruction (0x200 CLS -> 0x202).
+    const pcBefore = await page.evaluate(() => window.__qwenchip8Web.bridge.pc);
+    assert.equal(pcBefore, 0x200);
+    await page.click('#step');
+    const pcAfter = await page.evaluate(() => window.__qwenchip8Web.bridge.pc);
+    assert.equal(pcAfter, 0x202);
+
+    // Register editing while paused.
+    await page.evaluate(() => window.__qwenchip8Web.registry.open('registers'));
+    const v0Input = page.locator('.registers input').first();
+    await v0Input.fill('42');
+    await v0Input.press('Tab');
+    const v0 = await page.evaluate(() => window.__qwenchip8Web.bridge.vRegisters[0]);
+    assert.equal(v0, 0x42);
+
+    // Run: the display lights up (the IBM logo draws).
+    await page.click('#run');
+    await page.waitForFunction(
+      () => document.getElementById('status-reason').textContent.startsWith('RUNNING'),
+      null, { timeout: 5000 },
+    );
+    await page.waitForTimeout(1500);
+    const litPixels = await page.evaluate(() => {
+      const canvas = document.getElementById('screen');
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === 240 && data[i + 1] === 240 && data[i + 2] === 240) count += 1;
+      }
+      return count;
+    });
+    assert.ok(litPixels > 0, 'no lit pixels after running the IBM logo');
+
+    // Pause, then halt at a breakpoint on the next instruction.
+    await page.click('#pause');
+    await page.waitForFunction(
+      () => document.getElementById('status-reason').textContent === 'PAUSED',
+      null, { timeout: 5000 },
+    );
+    await page.evaluate(() => {
+      const api = window.__qwenchip8Web;
+      api.bridge.setPc(0x200);
+      api.bridge.addBreakpoint(0x202);
+      api.registry.open('breakpoints');
+    });
+    await page.click('#run');
+    await page.waitForFunction(
+      () => document.getElementById('status-reason').textContent.includes('BREAKPOINT'),
+      null, { timeout: 5000 },
+    );
+    const haltedPc = await page.evaluate(() => window.__qwenchip8Web.bridge.pc);
+    assert.equal(haltedPc, 0x202);
+    assert.ok(await page.locator('#run').isEnabled());
+
+    // Keyboard: a mapped physical key changes the machine's key state.
+    await page.keyboard.down('KeyQ');
+    const keyDown = await page.evaluate(() => window.__qwenchip8Web.bridge.keys[4]);
+    await page.keyboard.up('KeyQ');
+    const keyUp = await page.evaluate(() => window.__qwenchip8Web.bridge.keys[4]);
+    assert.equal(keyDown, true);
+    assert.equal(keyUp, false);
+
+    // Settings persist across reloads.
+    await page.evaluate(() => {
+      localStorage.setItem('qwenchip8web.settings', JSON.stringify({ speed: 3.5 }));
+    });
+    await page.reload();
+    await waitReady(page);
+    const speedValue = await page.evaluate(() => window.__qwenchip8Web.bridge.speed);
+    assert.equal(speedValue, 3.5);
+
+    assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
+  } finally {
+    await browser.close();
+  }
+});

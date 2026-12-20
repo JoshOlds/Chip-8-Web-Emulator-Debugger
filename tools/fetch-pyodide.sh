@@ -8,7 +8,7 @@ BASE="https://cdn.jsdelivr.net/pyodide/v${VERSION}/full"
 DEST="vendor/pyodide"
 
 mkdir -p "$DEST"
-for f in pyodide.js pyodide.mjs pyodide.asm.js pyodide.asm.wasm pyodide-lock.json; do
+for f in pyodide.js pyodide.mjs pyodide.asm.js pyodide.asm.wasm pyodide-lock.json python_stdlib.zip; do
     echo "fetching $f"
     curl -sSfL --max-time 300 -o "$DEST/$f" "$BASE/$f"
 done
