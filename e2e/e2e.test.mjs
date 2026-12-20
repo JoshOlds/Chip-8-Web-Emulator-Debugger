@@ -19,6 +19,17 @@ async function waitReady(page) {
   await page.waitForFunction(() => window.__qwenchip8Web !== undefined, null, { timeout: 10000 });
 }
 
+async function boot(page) {
+  await page.goto(URL);
+  await waitReady(page);
+  await page.selectOption('#rom-list', '2-ibm-logo.ch8');
+  await page.waitForFunction(
+    () => document.getElementById('prompt').hidden === true,
+    null,
+    { timeout: 10000 },
+  );
+}
+
 test('the app boots, plays a ROM, and the debugger works end to end', async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -142,6 +153,44 @@ test('the app boots, plays a ROM, and the debugger works end to end', async () =
     assert.equal(speedValue, 3.5);
 
     assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('layout fits the viewport and the control bar stays visible', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const [width, height] of [[3440, 1440], [1400, 900]]) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await boot(page);
+      const metrics = await page.evaluate(() => {
+        const canvas = document.getElementById('screen').getBoundingClientRect();
+        const wrap = document.getElementById('screen-wrap').getBoundingClientRect();
+        const controls = document.getElementById('controls').getBoundingClientRect();
+        return {
+          scrollH: document.body.scrollHeight,
+          innerH: window.innerHeight,
+          canvas: [canvas.top, canvas.bottom],
+          wrap: [wrap.top, wrap.bottom],
+          controls: [controls.top, controls.bottom],
+        };
+      });
+      const where = `at ${width}x${height}`;
+      assert.ok(
+        metrics.scrollH <= metrics.innerH + 1,
+        `page scrolls ${where}: scrollHeight ${metrics.scrollH} > ${metrics.innerH}`,
+      );
+      assert.ok(
+        metrics.controls[1] <= metrics.innerH + 1 && metrics.controls[0] >= -1,
+        `control bar not fully visible ${where}: ${JSON.stringify(metrics.controls)}`,
+      );
+      assert.ok(
+        metrics.canvas[0] >= metrics.wrap[0] - 1 && metrics.canvas[1] <= metrics.wrap[1] + 1,
+        `canvas cut off by the wrap ${where}: ${JSON.stringify(metrics.canvas)} vs ${JSON.stringify(metrics.wrap)}`,
+      );
+      await page.close();
+    }
   } finally {
     await browser.close();
   }
