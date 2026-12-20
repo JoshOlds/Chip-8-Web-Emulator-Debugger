@@ -138,6 +138,10 @@ async function main() {
     runBtn.disabled = !states.run;
     pauseBtn.disabled = !states.pause;
     resetBtn.disabled = !states.reset;
+    // Step lives in the debugger header but is enabled by the same rules;
+    // gating it here keeps it correct even when the Disassembly panel (which
+    // also sets it) is closed and refreshAll does not refresh it.
+    stepBtn.disabled = !states.step;
   }
 
   // --- 6. Debugger panels -------------------------------------------------

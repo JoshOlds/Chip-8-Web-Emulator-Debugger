@@ -103,6 +103,27 @@ test('the app boots, plays a ROM, and the debugger works end to end', async () =
     assert.equal(haltedPc, 0x202);
     assert.ok(await page.locator('#run').isEnabled());
 
+    // Regression: the Step button's enablement must not freeze when the
+    // Disassembly panel is closed (refreshAll only refreshes open panels).
+    await page.evaluate(() => window.__qwenchip8Web.registry.close('disassembly'));
+    assert.ok(await page.locator('#step').isEnabled(), 'Step should be enabled while paused with a ROM');
+    await page.click('#run');
+    await page.waitForFunction(
+      () => document.getElementById('status-reason').textContent.startsWith('RUNNING'),
+      null,
+      { timeout: 5000 },
+    );
+    assert.ok(
+      await page.locator('#step').isDisabled(),
+      'Step stayed enabled while running with the Disassembly panel closed',
+    );
+    await page.click('#pause');
+    await page.waitForFunction(
+      () => document.getElementById('status-reason').textContent === 'PAUSED',
+      null,
+      { timeout: 5000 },
+    );
+
     // Keyboard: a mapped physical key changes the machine's key state.
     await page.keyboard.down('KeyQ');
     const keyDown = await page.evaluate(() => window.__qwenchip8Web.bridge.keys[4]);
