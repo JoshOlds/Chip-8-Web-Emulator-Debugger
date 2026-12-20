@@ -195,3 +195,37 @@ test('layout fits the viewport and the control bar stays visible', async () => {
     await browser.close();
   }
 });
+
+test('display size control resizes the play area and persists', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    await boot(page);
+    const before = await page.evaluate(() => document.getElementById('screen').width);
+    const controlsBefore = await page.evaluate(() => {
+      const r = document.getElementById('speed-slider').getBoundingClientRect();
+      return [r.left, r.top];
+    });
+    await page.evaluate(() => {
+      const slider = document.getElementById('size-slider');
+      slider.value = '50';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => document.getElementById('screen').width);
+    assert.ok(after < before * 0.8, `canvas did not shrink: ${before} -> ${after}`);
+    const controlsAfter = await page.evaluate(() => {
+      const r = document.getElementById('speed-slider').getBoundingClientRect();
+      return [r.left, r.top];
+    });
+    assert.deepEqual(controlsAfter, controlsBefore, 'resizing moved other controls');
+    await page.reload();
+    await waitReady(page);
+    const sliderValue = await page.evaluate(() => document.getElementById('size-slider').value);
+    const reloaded = await page.evaluate(() => document.getElementById('screen').width);
+    assert.equal(sliderValue, '50', 'size did not persist across reload');
+    assert.equal(reloaded, after, 'reloaded canvas differs from resized canvas');
+  } finally {
+    await browser.close();
+  }
+});

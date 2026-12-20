@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   scalingMode: 'integer',
   tickRateHz: 60,
   spriteWrapY: false,
+  displaySizePct: 100,
   panelsOpen: [...PANEL_IDS],
 });
 
@@ -30,6 +31,8 @@ const MIN_SPEED = 0.1;
 const MAX_SPEED = 100;
 const MIN_TICK_RATE_HZ = 30;
 const MAX_TICK_RATE_HZ = 240;
+const MIN_DISPLAY_SIZE_PCT = 25;
+const MAX_DISPLAY_SIZE_PCT = 100;
 const SCALING_MODES = ['integer', 'smooth'];
 
 function freshDefaults() {
@@ -69,6 +72,18 @@ function validateWithOk(partial) {
     if (partial.spriteWrapY !== undefined) {
       if (typeof partial.spriteWrapY === 'boolean') {
         settings.spriteWrapY = partial.spriteWrapY;
+      } else {
+        ok = false;
+      }
+    }
+    if (partial.displaySizePct !== undefined) {
+      const pct = Number(partial.displaySizePct);
+      if (
+        Number.isInteger(pct) &&
+        pct >= MIN_DISPLAY_SIZE_PCT &&
+        pct <= MAX_DISPLAY_SIZE_PCT
+      ) {
+        settings.displaySizePct = pct;
       } else {
         ok = false;
       }

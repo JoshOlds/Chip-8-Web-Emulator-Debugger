@@ -140,11 +140,21 @@ button:disabled {
 }
 
 .speed-control,
-.rom-control {
+.rom-control,
+.size-control {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   color: var(--muted);
+}
+
+.size-control input[type="range"] {
+  width: 90px;
+}
+
+.size-control span {
+  min-width: 3rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
 }
 
 .speed-control input[type="range"] {

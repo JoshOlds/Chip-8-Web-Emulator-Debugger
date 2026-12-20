@@ -87,3 +87,13 @@ test('clear removes stored settings', () => {
   store.clear();
   assert.deepEqual(store.load(), DEFAULT_SETTINGS);
 });
+
+test('displaySizePct round-trips and rejects out-of-range values', () => {
+  const store = new SettingsStore(makeStorage());
+  assert.equal(store.load().displaySizePct, 100);
+  assert.equal(store.save({ displaySizePct: 50 }).settings.displaySizePct, 50);
+  assert.equal(store.load().displaySizePct, 50);
+  assert.equal(store.save({ displaySizePct: 10 }).settings.displaySizePct, 100);
+  assert.equal(store.save({ displaySizePct: 150 }).settings.displaySizePct, 100);
+  assert.equal(store.save({ displaySizePct: 50.5 }).settings.displaySizePct, 100);
+});

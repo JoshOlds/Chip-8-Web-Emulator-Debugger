@@ -23,3 +23,20 @@ test('every layout keeps the 2:1 aspect ratio', () => {
     }
   }
 });
+
+test('integer scaling at a fraction floors the base scale', () => {
+  assert.deepEqual(computeLayout(800, 600, 'integer', 0.5), { width: 384, height: 192, scale: 6 });
+  assert.deepEqual(computeLayout(800, 600, 'integer', 1), { width: 768, height: 384, scale: 12 });
+  assert.deepEqual(computeLayout(800, 600, 'integer'), { width: 768, height: 384, scale: 12 });
+});
+
+test('smooth scaling at a fraction scales the fitted rectangle', () => {
+  assert.deepEqual(computeLayout(800, 600, 'smooth', 0.5), { width: 400, height: 200, scale: 200 / 32 });
+  assert.deepEqual(computeLayout(800, 600, 'smooth'), { width: 800, height: 400, scale: 400 / 32 });
+});
+
+test('size fractions clamp to the supported range', () => {
+  assert.deepEqual(computeLayout(800, 600, 'integer', 0.1), computeLayout(800, 600, 'integer', 0.25));
+  assert.deepEqual(computeLayout(800, 600, 'smooth', 2), computeLayout(800, 600, 'smooth', 1));
+  assert.equal(computeLayout(800, 600, 'integer', 0.25).scale, 3);
+});

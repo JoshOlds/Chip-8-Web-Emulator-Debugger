@@ -72,6 +72,7 @@ async function main() {
 
   let scalingMode = settings.scalingMode;
   let tickRate = settings.tickRateHz;
+  let sizeFraction = settings.displaySizePct / 100;
 
   bridge.setSpeed(settings.speed);
   bridge.setSpriteWrapY(settings.spriteWrapY);
@@ -111,6 +112,19 @@ async function main() {
       speedNumber.value = String(speedBinding.speed);
       toast('Speed must be 0.1–100 — the previous speed remains in effect');
     }
+  });
+
+  // --- 4b. Display size ---------------------------------------------------
+  const sizeSlider = document.getElementById('size-slider');
+  const sizeValue = document.getElementById('size-value');
+  sizeSlider.value = String(settings.displaySizePct);
+  sizeValue.textContent = `${settings.displaySizePct}%`;
+  sizeSlider.addEventListener('input', () => {
+    const pct = Number(sizeSlider.value);
+    sizeFraction = pct / 100;
+    sizeValue.textContent = `${pct}%`;
+    persist({ displaySizePct: pct });
+    renderFrame();
   });
 
   // --- 5. Main controls ---------------------------------------------------
@@ -228,7 +242,7 @@ async function main() {
     const rect = screenWrapEl.getBoundingClientRect();
     const boxWidth = Math.max(64, rect.width - 32);
     const boxHeight = Math.max(32, rect.height - 32);
-    const layout = computeLayout(boxWidth, boxHeight, scalingMode);
+    const layout = computeLayout(boxWidth, boxHeight, scalingMode, sizeFraction);
     canvas.width = layout.width;
     canvas.height = layout.height;
     canvas.classList.toggle('smooth', scalingMode === 'smooth');
