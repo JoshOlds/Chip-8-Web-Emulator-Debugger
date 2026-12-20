@@ -1,0 +1,582 @@
+/* css/app.css — QwenChip8Web shell styles. Dark theme matching the fixed
+   gameplay palette (#101010 background, #f0f0f0 foreground). */
+
+:root {
+  --bg: #181818;
+  --panel-bg: #202020;
+  --border: #383838;
+  --text: #e8e8e8;
+  --muted: #9a9a9a;
+  --accent: #e0a030;
+  --screen-bg: #101010;
+  --screen-fg: #f0f0f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  /* Fixed-viewport app shell: the page never scrolls; panels scroll internally. */
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+header h1 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+#status {
+  color: var(--muted);
+}
+
+main {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+/* --- gameplay column --- */
+
+#game {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+#screen-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem;
+  /* The play box is exactly the visible space: content (the canvas) must
+     never drive its size, or the display feeds back into the layout. */
+  min-height: 0;
+  overflow: hidden;
+}
+
+#screen {
+  background: var(--screen-bg);
+  image-rendering: pixelated; /* integer mode: crisp pixels */
+  max-width: 100%;
+}
+
+#screen.smooth {
+  image-rendering: auto; /* smooth mode: resampled */
+}
+
+#prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+#prompt[hidden] {
+  display: none;
+}
+
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  /* Always visible: never shrink or scroll out of the viewport. */
+  flex: none;
+}
+
+button {
+  background: #2c2c2c;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.speed-control,
+.rom-control,
+.size-control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+}
+
+.size-control input[type="range"] {
+  width: 90px;
+}
+
+.size-control span {
+  min-width: 3rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+.speed-control input[type="range"] {
+  width: 140px;
+}
+
+.speed-control input[type="number"],
+.settings-row input[type="number"] {
+  width: 5.5rem;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.4rem;
+}
+
+#rom-list {
+  max-width: 220px;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.3rem;
+}
+
+/* --- debugger column --- */
+
+#debugger {
+  width: 380px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#debugger-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+#status-reason {
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--accent);
+  flex: 1;
+}
+
+#panel-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+#panel-toggles label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+#panels {
+  overflow-y: auto;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #1a1a1a;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel h3 {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.panel-body {
+  padding: 0.5rem 0.6rem;
+}
+
+/* registers / timers tables */
+
+.registers,
+.timers {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.85rem;
+}
+
+.registers th,
+.timers th {
+  text-align: left;
+  padding: 0.15rem 0.5rem 0.15rem 0;
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.registers td,
+.timers td {
+  padding: 0.15rem 0;
+}
+
+.registers input,
+.timers input {
+  width: 4.5rem;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.15rem 0.4rem;
+  font-family: inherit;
+}
+
+.registers input:disabled,
+.timers input:disabled {
+  opacity: 0.6;
+}
+
+/* stack panel */
+
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.85rem;
+  columns: 2;
+}
+
+.stack li {
+  padding: 0.1rem 0.4rem;
+  color: var(--muted);
+}
+
+.stack li.sp {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+}
+
+.sp-indicator {
+  margin-top: 0.4rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* keypad grid */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 2.4rem);
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  justify-content: center;
+}
+
+.key-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  color: var(--muted);
+}
+
+.key-cell.down {
+  background: var(--accent);
+  color: #101010;
+  border-color: var(--accent);
+}
+
+/* memory panel */
+
+.memory-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.memory-nav input {
+  width: 5rem;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+.memory-grid {
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.78rem;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.memory-grid td {
+  padding: 0.05rem 0.25rem;
+  text-align: center;
+}
+
+.memory-grid td.addr {
+  color: var(--muted);
+  text-align: right;
+  padding-right: 0.5rem;
+}
+
+.memory-grid input {
+  width: 2.4rem;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.05rem 0.2rem;
+  font-family: inherit;
+  text-align: center;
+}
+
+.memory-grid input:disabled {
+  opacity: 0.6;
+}
+
+.memory-grid td.pc {
+  color: var(--accent);
+}
+
+.memory-grid td.i {
+  color: #60c0e0;
+}
+
+/* disassembly panel */
+
+.disasm-table {
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.8rem;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.disasm-table td {
+  padding: 0.1rem 0.4rem;
+  white-space: pre;
+}
+
+.disasm-table td.addr {
+  color: var(--muted);
+  text-align: right;
+}
+
+.disasm-table tr.pc td {
+  background: rgba(224, 160, 48, 0.18);
+  color: var(--accent);
+}
+
+.disasm-table tr.undef td {
+  color: #666;
+}
+
+.disasm-table .bp-mark {
+  color: #e05050;
+}
+
+.explanation {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #141414;
+  font-size: 0.82rem;
+  /* Fixed height with internal scroll: summaries of different lengths must
+     never reflow the disassembly panel or the sidebar around it. */
+  height: 7rem;
+  overflow-y: auto;
+}
+
+.explanation h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+
+.explanation p {
+  margin: 0.25rem 0;
+  color: var(--text);
+}
+
+.explanation .meta {
+  color: var(--muted);
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.75rem;
+}
+
+/* breakpoints / watchpoints panels */
+
+.bp-list,
+.wp-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 0.82rem;
+}
+
+.bp-list li,
+.wp-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.wp-list li.triggered {
+  background: rgba(224, 80, 80, 0.15);
+  border-color: #e05050;
+}
+
+.bp-list button,
+.wp-list button {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.bp-add,
+.wp-add {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.bp-add input,
+.wp-add input {
+  width: 5.5rem;
+  background: #141414;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* settings dialog */
+
+#settings-dialog {
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 320px;
+}
+
+#settings-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#settings-form h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.settings-row fieldset {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+#settings-form menu {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+/* toast */
+
+#toast {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #402020;
+  color: #ffd0d0;
+  border: 1px solid #a05050;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  max-width: 80vw;
+}
+
+#toast[hidden] {
+  display: none;
+}

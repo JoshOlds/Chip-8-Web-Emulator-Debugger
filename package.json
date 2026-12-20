@@ -1,0 +1,15 @@
+{
+  "name": "qwenchip8web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-portable CHIP-8 emulator with debugger (web port of QwenChip8)",
+  "scripts": {
+    "test": "node --test web-tests/*.test.mjs",
+    "smoke": "node tools/smoke-node.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "pyodide": "0.28.2"
+  }
+}

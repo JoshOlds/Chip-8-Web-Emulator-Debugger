@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QwenChip8Web</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header>
+    <h1>QwenChip8Web</h1>
+    <span id="status" role="status">Starting emulator…</span>
+  </header>
+
+  <main>
+    <section id="game" aria-label="Gameplay">
+      <div id="screen-wrap">
+        <canvas id="screen" width="64" height="32" aria-label="CHIP-8 display"></canvas>
+        <div id="prompt">No ROM loaded — open a ROM or pick one from the list.</div>
+      </div>
+
+      <div id="controls">
+        <button id="run" type="button" disabled>Run</button>
+        <button id="pause" type="button" disabled>Pause</button>
+        <button id="reset" type="button" disabled>Reset</button>
+
+        <label class="speed-control">
+          Speed
+          <input type="range" id="speed-slider" min="0.1" max="100" step="0.1" value="1">
+          <input type="number" id="speed-number" min="0.1" max="100" step="0.1" value="1">
+          <span aria-hidden="true">×</span>
+        </label>
+
+        <label class="size-control">
+          Size
+          <input type="range" id="size-slider" min="25" max="100" step="5" value="100">
+          <span id="size-value">100%</span>
+        </label>
+
+        <label class="rom-control">
+          ROM
+          <select id="rom-list" aria-label="Bundled ROMs"></select>
+          <button id="open-rom" type="button">Open ROM…</button>
+          <input type="file" id="rom-file" accept=".ch8,.c8,.rom,.bin" hidden>
+        </label>
+
+        <button id="settings-btn" type="button">Settings…</button>
+      </div>
+    </section>
+
+    <aside id="debugger" aria-label="Debugger">
+      <div id="debugger-header">
+        <span id="status-reason">NO ROM</span>
+        <button id="step" type="button" disabled title="Step one instruction (paused only)">Step</button>
+        <div id="panel-toggles" aria-label="Panel visibility"></div>
+      </div>
+      <div id="panels"></div>
+    </aside>
+  </main>
+
+  <dialog id="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+
+      <label class="settings-row">
+        Speed
+        <input type="number" id="setting-speed" min="0.1" max="100" step="0.1">
+        <span aria-hidden="true">×</span>
+      </label>
+
+      <fieldset class="settings-row">
+        <legend>Display scaling</legend>
+        <label><input type="radio" name="scaling" value="integer" checked> Integer (crisp)</label>
+        <label><input type="radio" name="scaling" value="smooth"> Smooth</label>
+      </fieldset>
+
+      <label class="settings-row">
+        GUI tick rate
+        <input type="number" id="setting-tick" min="30" max="240" step="1">
+        <span>Hz</span>
+      </label>
+
+      <label class="settings-row">
+        <input type="checkbox" id="setting-wrap">
+        Sprite Y-wrap quirk
+      </label>
+
+      <menu>
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="submit" value="apply" id="settings-apply">Apply</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" role="alert" hidden></div>
+  <script src="vendor/pyodide/pyodide.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
