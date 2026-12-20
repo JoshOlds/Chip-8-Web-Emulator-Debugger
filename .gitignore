@@ -7,3 +7,4 @@ node_modules/
 .npm-cache/
 .superpowers/
 .worktrees/
+.pw-browsers/
