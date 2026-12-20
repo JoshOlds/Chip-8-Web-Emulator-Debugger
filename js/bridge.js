@@ -139,6 +139,7 @@ export class MachineBridge {
   constructor(pyodide, machine) {
     this._pyodide = pyodide;
     this._m = machine;
+    this._hasRom = false;
   }
 
   guard(fn) {
@@ -152,6 +153,12 @@ export class MachineBridge {
   // --- lifecycle ---
   loadRom(bytes) {
     this.guard(() => this._m.load_rom(bytes));
+    this._hasRom = true;
+  }
+
+  /** True once a ROM has been loaded into this bridge's machine. */
+  get hasRom() {
+    return this._hasRom;
   }
 
   reset() {

@@ -61,6 +61,7 @@ check('3 oversized ROM rejected as rom error', () => {
 check('4 IBM logo loads, machine paused', () => {
   bridge.loadRom(ibmBytes);
   assert(bridge.state === 'paused', `state is ${bridge.state}`);
+  assert(bridge.hasRom === true, 'hasRom not set after loadRom');
 });
 
 check('5 paused advance executes nothing; running advance executes', () => {
