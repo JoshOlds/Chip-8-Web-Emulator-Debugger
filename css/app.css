@@ -452,6 +452,10 @@ button:disabled {
   border-radius: 4px;
   background: #141414;
   font-size: 0.82rem;
+  /* Fixed height with internal scroll: summaries of different lengths must
+     never reflow the disassembly panel or the sidebar around it. */
+  height: 7rem;
+  overflow-y: auto;
 }
 
 .explanation h4 {

@@ -229,3 +229,44 @@ test('display size control resizes the play area and persists', async () => {
     await browser.close();
   }
 });
+
+test('explanation pane height is stable across selections', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    await boot(page);
+    await page.evaluate(() => {
+      const api = window.__qwenchip8Web;
+      api.registry.open('disassembly');
+      for (const id of ['registers', 'memory', 'stack', 'timers-keys', 'breakpoints', 'watchpoints']) {
+        api.registry.close(id);
+      }
+    });
+    await page.waitForTimeout(300);
+    const heights = await page.evaluate(async () => {
+      const rows = [...document.querySelectorAll('.disasm-table tr')];
+      const explain = document.querySelector('.explanation');
+      const panel = document.querySelector('.panel[data-panel="disassembly"]');
+      const out = [];
+      for (const idx of [5, 16, 25]) {
+        const row = rows[idx];
+        if (!row) continue;
+        row.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        out.push({
+          explainH: Math.round(explain.getBoundingClientRect().height),
+          panelH: Math.round(panel.getBoundingClientRect().height),
+        });
+      }
+      return out;
+    });
+    assert.ok(heights.length >= 2, 'not enough disassembly rows to compare');
+    const first = heights[0];
+    for (const h of heights) {
+      assert.equal(h.explainH, first.explainH, `explanation height varies: ${JSON.stringify(heights)}`);
+      assert.equal(h.panelH, first.panelH, `panel height varies: ${JSON.stringify(heights)}`);
+    }
+  } finally {
+    await browser.close();
+  }
+});
