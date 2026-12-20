@@ -1,0 +1,76 @@
+{
+  "roms": [
+    {
+      "name": "1-chip8-logo",
+      "file": "1-chip8-logo.ch8",
+      "size": 260,
+      "sha256": "37826618d9053d934cc623eeb005d0d73b66f2c619ebef6e25ed3ac62de8140a"
+    },
+    {
+      "name": "2-ibm-logo",
+      "file": "2-ibm-logo.ch8",
+      "size": 132,
+      "sha256": "053cf3da488369c2b5943abacced3b9c34a48db192ffefeea4cc0bd51e96c4bf"
+    },
+    {
+      "name": "3-corax+",
+      "file": "3-corax+.ch8",
+      "size": 997,
+      "sha256": "e6f5cf81effc785f9e1dc85f398094269b2f85ad6abeee0b3c32fb4503086482"
+    },
+    {
+      "name": "4-flags",
+      "file": "4-flags.ch8",
+      "size": 1055,
+      "sha256": "f7a020d703434f7bbc56bf39854d9e344b0de48cbda5b221a487c5b4479b7c5f"
+    },
+    {
+      "name": "6-keypad",
+      "file": "6-keypad.ch8",
+      "size": 913,
+      "sha256": "1a5c9be7ac738cfbd25a5c38ff8fe21be7b1d1762c86884dbe50eba83ab29617"
+    },
+    {
+      "name": "Blitz [David Winter]",
+      "file": "Blitz [David Winter].ch8",
+      "size": 391,
+      "sha256": "e54d22df013a1db0681a7b587beafc574f3bdcb2b23f8563f81b7be9d58b37e0"
+    },
+    {
+      "name": "Lunar Lander (Udo Pernisz, 1979)",
+      "file": "Lunar Lander (Udo Pernisz, 1979).ch8",
+      "size": 1792,
+      "sha256": "032c98610269d091f303e2eb06683912d880d151d2d5d0c3b14a65027cfc2fc5"
+    },
+    {
+      "name": "Pong [Paul Vervalin, 1990]",
+      "file": "Pong [Paul Vervalin, 1990].ch8",
+      "size": 246,
+      "sha256": "1db31d734b9352f96aa5e11d9a3085b043a04f21cc793ac9bfde62f857f983e9"
+    },
+    {
+      "name": "Slide [Joyce Weisbecker]",
+      "file": "Slide [Joyce Weisbecker].ch8",
+      "size": 388,
+      "sha256": "716f5b65c34152af814f2d012199a09644522605bbd5cc03764741a73038eb73"
+    },
+    {
+      "name": "Space Invaders [David Winter]",
+      "file": "Space Invaders [David Winter].ch8",
+      "size": 1301,
+      "sha256": "00bb7001de52b562d98357d33375406c6d0308466d7d95c2580537d2451a75cd"
+    },
+    {
+      "name": "Tetris [Fran Dachille, 1991]",
+      "file": "Tetris [Fran Dachille, 1991].ch8",
+      "size": 494,
+      "sha256": "667cb026dee03f59f3a2fd81a2ffeab47da87731883f9601d37ba019976f94dd"
+    },
+    {
+      "name": "Wall [David Winter]",
+      "file": "Wall [David Winter].ch8",
+      "size": 229,
+      "sha256": "c0a5c1b3280cef3256f0e0445f288a66eb417029087ea1db37b015d517582f3c"
+    }
+  ]
+}
