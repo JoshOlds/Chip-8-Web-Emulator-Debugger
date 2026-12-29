@@ -18,6 +18,7 @@ export class RefreshGate {
   shouldRefresh(now, isRunning) {
     if (!isRunning) {
       this._last = now;
+      this._forced = false; // a forced refresh must not leak past a non-running call
       return true;
     }
     if (this._forced) {

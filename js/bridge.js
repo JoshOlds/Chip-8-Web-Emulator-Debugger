@@ -17,7 +17,6 @@ const CORE_FILES = [
   'chip8/core/disasm.py',
   'chip8/core/opcode_table.py',
   'chip8/core/rom.py',
-  'chip8/core/settings.py',
 ];
 
 const MEMFS_BASE = '/home/pyodide/qwenchip8';

@@ -27,6 +27,18 @@ const MAX_TICK_RATE = 240;
 async function main() {
   const statusEl = document.getElementById('status');
   const statusReasonEl = document.getElementById('status-reason');
+  const versionEl = document.getElementById('version');
+
+  // Version display: package.json is the single source of truth for the
+  // app version (pyproject.toml and CHANGELOG.md are guarded by
+  // tests/test_version.py). Read it at runtime so the UI never hardcodes
+  // a version that can drift; failure to load just leaves the label blank.
+  fetch('package.json')
+    .then((response) => (response.ok ? response.json() : null))
+    .then((pkg) => {
+      if (pkg?.version) versionEl.textContent = `v${pkg.version}`;
+    })
+    .catch(() => {});
   const promptEl = document.getElementById('prompt');
   const screenWrapEl = document.getElementById('screen-wrap');
   const canvas = document.getElementById('screen');

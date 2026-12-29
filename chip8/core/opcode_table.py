@@ -444,7 +444,7 @@ _OPCODES: tuple[OpcodeSpec, ...] = (
         (),
     ),
     OpcodeSpec(
-        0xF000,
+        0xF00F,
         0x9000,
         "SNE",
         "{Vx}, {Vy}",
@@ -541,6 +541,9 @@ def lookup_opcode(opcode: int) -> OpcodeSpec:
     the table in most-specific-to-least-specific order, so `00E0`/`00EE` win
     over `0nnn` and exact `Ex`/`Fx` sub-opcodes win over their nibble family.
     """
+    if isinstance(opcode, bool) or not isinstance(opcode, int):
+        msg = f"opcode must be an integer, got {opcode!r}"
+        raise ValueError(msg)
     if not 0 <= opcode <= 0xFFFF:
         msg = f"opcode 0x{opcode:X} is out of range (0x0000-0xFFFF)"
         raise ValueError(msg)

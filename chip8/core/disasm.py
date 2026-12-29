@@ -24,6 +24,9 @@ from .opcode_table import lookup_opcode
 MAX_RAM_ADDRESS = 0xFFF
 """Highest RAM address (0xFFF); the last decodable instruction starts at 0xFFE."""
 
+RAM_SIZE = 0x1000
+"""Full RAM size in bytes (0x000-0xFFF); windows require a complete image."""
+
 DEFAULT_WINDOW_BEFORE = 8
 """Default instructions decoded before the center address (D2)."""
 
@@ -76,10 +79,20 @@ def decode_opcode(opcode: int, address: int = 0) -> DecodedInstruction:
     `address` is recorded for display/navigation (default 0). The raw opcode
     is preserved even for undefined values, which decode to the `UNKNOWN`
     no-op entry without raising (spec `opcode-disassembly`). Opcodes outside
-    0x0000-0xFFFF raise `ValueError`.
+    0x0000-0xFFFF, and addresses outside 0x000-0xFFE (the last decodable
+    instruction start), raise `ValueError`.
     """
+    if isinstance(opcode, bool) or not isinstance(opcode, int):
+        msg = f"opcode must be an integer, got {opcode!r}"
+        raise ValueError(msg)
     if not 0 <= opcode <= 0xFFFF:
         msg = f"opcode 0x{opcode:X} is out of range (0x0000-0xFFFF)"
+        raise ValueError(msg)
+    if isinstance(address, bool) or not isinstance(address, int):
+        msg = f"address must be an integer, got {address!r}"
+        raise ValueError(msg)
+    if not 0 <= address <= 0xFFE:
+        msg = f"address 0x{address:X} is out of range (0x000-0xFFE)"
         raise ValueError(msg)
     spec = lookup_opcode(opcode)
     operands = spec.operands(opcode)
@@ -113,17 +126,34 @@ def disassemble_window(
     instructions below the center and ends `after` instructions above,
     preserving `center_address % 2` alignment (an odd PC yields odd-aligned
     rows) and clamping cleanly so every returned address stays within
-    0x000-0xFFE — a 2-byte fetch never reads past 0xFFF. The instruction at
-    `center_address` itself is always included when the clamped window
-    reaches it. Addresses outside 0x000-0xFFF, or negative window sizes,
-    raise `ValueError`.
+    0x000-0xFFE — a 2-byte fetch never reads past 0xFFF. A center of 0xFFF
+    (reachable as a PC, but not a decodable instruction start) clamps to
+    0xFFE, the last decodable start, so the window is never empty and always
+    includes that instruction. Addresses outside 0x000-0xFFF, negative
+    window sizes, and a `memory` shorter than 4096 bytes raise `ValueError`.
     """
+    if isinstance(center_address, bool) or not isinstance(center_address, int):
+        msg = f"center address must be an integer, got {center_address!r}"
+        raise ValueError(msg)
     if not 0 <= center_address <= MAX_RAM_ADDRESS:
         msg = f"center address 0x{center_address:X} is out of range (0x000-0xFFF)"
         raise ValueError(msg)
     if before < 0 or after < 0:
         msg = f"window sizes must not be negative, got before={before}, after={after}"
         raise ValueError(msg)
+    if (
+        isinstance(before, bool)
+        or not isinstance(before, int)
+        or isinstance(after, bool)
+        or not isinstance(after, int)
+    ):
+        msg = f"window sizes must be integers, got before={before!r}, after={after!r}"
+        raise ValueError(msg)
+    if len(memory) < RAM_SIZE:
+        msg = f"memory must cover 0x000-0xFFF (4096 bytes), got {len(memory)} bytes"
+        raise ValueError(msg)
+    if center_address > 0xFFE:
+        center_address = 0xFFE  # 0xFFF is a PC, not an instruction start
     parity = center_address & 1
     low = max(0, center_address - 2 * before)
     if (low & 1) != parity:

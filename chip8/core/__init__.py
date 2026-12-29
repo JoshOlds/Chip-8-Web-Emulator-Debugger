@@ -1,6 +1,6 @@
 """Emulation core — standard library only.
 
-This package must never import Qt or any GUI toolkit (see
-`docs/architecture.md` §5 and the `core-isolation` spec). The boundary is
-enforced by the test suite in `tests/`.
+This package must never import a GUI toolkit (the web UI lives in `js/` and
+talks to the core through Pyodide). The boundary is enforced by the test
+suite in `tests/`.
 """

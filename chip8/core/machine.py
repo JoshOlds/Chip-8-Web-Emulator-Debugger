@@ -7,8 +7,8 @@ separate 64x32 display buffer, and a seeded RNG. The GUI (Phase 3+) renders
 from the read-only accessors below and issues commands; it holds no machine
 state.
 
-This module is standard-library only; it never imports Qt (spec
-`core-isolation`; `docs/architecture.md` §5).
+This module is standard-library only; it never imports a GUI toolkit
+(the `js/` web UI talks to it through Pyodide).
 """
 
 import math
@@ -66,6 +66,21 @@ The value itself is arbitrary; what matters is that it is fixed, so
 out-of-the-box behavior is fully deterministic. Tests always set the seed
 explicitly.
 """
+
+
+def _require_int(value: object, name: str) -> int:
+    """Return `value` as an int, raising ValueError for bool/non-int input.
+
+    `bool` is an `int` subclass, so without this guard `True`/`False` and
+    floats silently pass range checks (e.g. a float breakpoint address is
+    stored but never matches a PC). All int-typed core APIs route through
+    here so bad types get the same `ValueError` as out-of-range values.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        msg = f"{name} must be an integer, got {value!r}"
+        raise ValueError(msg)
+    return value
+
 
 _WAIT_FOR_PRESS = "press"
 """Fx0A substate: execution is blocked waiting for any key to go down."""
@@ -211,6 +226,7 @@ class Machine:
         The seed is remembered and re-applied whenever machine state is
         cleared.
         """
+        _require_int(seed, "rng seed")
         self._rng_seed = seed
         self._rng = random.Random(seed)
 
@@ -222,13 +238,16 @@ class Machine:
         clock, architecture §6) and is configuration: it survives reset and
         ROM loading (timing-speed design decision 2).
         """
+        if isinstance(multiplier, bool) or not isinstance(multiplier, (int, float)):
+            msg = f"speed must be a number, got {multiplier!r}"
+            raise ValueError(msg)
         if not math.isfinite(multiplier):
             msg = f"speed must be a finite number, got {multiplier}"
             raise ValueError(msg)
         if not MIN_SPEED <= multiplier <= MAX_SPEED:
             msg = f"speed must be in {MIN_SPEED}..{MAX_SPEED}, got {multiplier}"
             raise ValueError(msg)
-        self._speed = multiplier
+        self._speed = float(multiplier)
 
     @property
     def speed(self) -> float:
@@ -322,9 +341,15 @@ class Machine:
         to the tick), so CPU and timers share one clock and speed scales both
         uniformly (architecture §6). Paused machines accumulate nothing and
         execute nothing (spec `execution-timing`: "Time does not pass while
-        paused"). A negative `real_dt` raises `ValueError` and changes
-        nothing.
+        paused"). A negative or non-finite `real_dt` raises `ValueError`
+        and changes nothing.
         """
+        if isinstance(real_dt, bool) or not isinstance(real_dt, (int, float)):
+            msg = f"real elapsed time must be a number, got {real_dt!r}"
+            raise ValueError(msg)
+        if not math.isfinite(real_dt):
+            msg = f"real elapsed time must be finite, got {real_dt}"
+            raise ValueError(msg)
         if real_dt < 0:
             msg = f"real elapsed time must not be negative, got {real_dt}"
             raise ValueError(msg)
@@ -434,6 +459,7 @@ class Machine:
 
     def _check_address(self, address: int) -> None:
         """Raise ValueError unless `address` is in 0x000-0xFFF."""
+        _require_int(address, "RAM address")
         if not 0 <= address < RAM_SIZE:
             msg = f"RAM address 0x{address:X} is out of range (0x000-0xFFF)"
             raise ValueError(msg)
@@ -454,6 +480,8 @@ class Machine:
         any error (design decision 8).
         """
         self._require_paused()
+        _require_int(index, "V-register index")
+        _require_int(value, "register value")
         if not 0 <= index < KEY_COUNT:
             msg = f"V-register index {index} is out of range (0-15)"
             raise ValueError(msg)
@@ -471,6 +499,7 @@ class Machine:
         Values outside that range raise ValueError (design decision 8).
         """
         self._require_paused()
+        _require_int(value, "index value")
         if not 0 <= value <= 0xFFFF:
             msg = f"index value 0x{value:X} is out of range (0x0000-0xFFFF)"
             raise ValueError(msg)
@@ -499,6 +528,7 @@ class Machine:
     def set_delay_timer(self, value: int) -> None:
         """Set the delay timer while paused; values 0-255 only."""
         self._require_paused()
+        _require_int(value, "timer value")
         if not 0 <= value <= 0xFF:
             msg = f"timer value {value} is out of range (0-255)"
             raise ValueError(msg)
@@ -507,6 +537,7 @@ class Machine:
     def set_sound_timer(self, value: int) -> None:
         """Set the sound timer while paused; values 0-255 only."""
         self._require_paused()
+        _require_int(value, "timer value")
         if not 0 <= value <= 0xFF:
             msg = f"timer value {value} is out of range (0-255)"
             raise ValueError(msg)
@@ -521,6 +552,7 @@ class Machine:
         """
         self._require_paused()
         self._check_address(address)
+        _require_int(value, "value")
         if not 0 <= value <= 0xFF:
             msg = f"value {value} is out of range (0-255)"
             raise ValueError(msg)
@@ -765,7 +797,13 @@ class Machine:
             self._v_registers[0xF] = (vx >> 7) & 0x1
 
     def _exec_skip_registers_not_equal(self, opcode: int) -> None:
-        """9xy0: skip the next instruction if Vx != Vy."""
+        """9xy0: skip the next instruction if Vx != Vy.
+
+        Only 9xy0 is defined; other 9xy_ combinations are no-ops
+        (design decision 10).
+        """
+        if opcode & 0xF != 0x0:
+            return
         x = (opcode >> 8) & 0xF
         y = (opcode >> 4) & 0xF
         if self._v_registers[x] != self._v_registers[y]:
@@ -865,8 +903,8 @@ class Machine:
             self._delay_timer = vx
         elif kk == 0x18:  # sound timer = Vx
             self._sound_timer = vx
-        elif kk == 0x1E:  # I = I + Vx; plain 16-bit sum, no masking
-            self._i = self._i + vx
+        elif kk == 0x1E:  # I = I + Vx; plain 16-bit sum (wraps mod 0x10000)
+            self._i = (self._i + vx) & 0xFFFF
         elif kk == 0x29:  # I = font glyph address for the digit Vx & 0xF
             self._i = FONT_ADDRESS + 5 * (vx & 0xF)
         elif kk == 0x33:  # BCD of Vx stored at I, I+1, I+2
@@ -898,10 +936,25 @@ class Machine:
         that `reset()` reloads, and the machine starts PAUSED (timing-speed
         design decision 4 — auto-running a loaded program is GUI policy).
         """
-        validate_rom(data)
+        # Convert before mutating state so a bad type cannot leave a
+        # half-cleared machine. The JS bridge passes a Pyodide JsProxy
+        # (Uint8Array), not a Python bytes object, so accept anything
+        # bytes()-convertible with a length; scalars and text are rejected.
+        if isinstance(data, (bytes, bytearray, memoryview)):
+            rom_bytes = bytes(data)
+        elif isinstance(data, (str, int, float, bool)) or not hasattr(data, "__len__"):
+            msg = f"ROM data must be bytes, got {type(data).__name__}"
+            raise TypeError(msg)
+        else:
+            try:
+                rom_bytes = bytes(data)
+            except (TypeError, ValueError) as exc:
+                msg = f"ROM data must be bytes, got {type(data).__name__}"
+                raise TypeError(msg) from exc
+        validate_rom(rom_bytes)
         self._clear_state()
         self._state = ExecutionState.PAUSED
-        self._current_rom = bytes(data)
+        self._current_rom = rom_bytes
         self._install_current_rom()
         # Watch baselines refresh from the new state without firing
         # (design decision 6; spec: "Watchpoints survive reset").
@@ -968,6 +1021,7 @@ class Machine:
 
     def _check_key(self, key: int) -> None:
         """Raise ValueError unless `key` is a valid keypad index."""
+        _require_int(key, "key")
         if not 0 <= key < KEY_COUNT:
             raise ValueError(f"key must be in 0..{KEY_COUNT - 1}, got {key}")
 
@@ -1031,6 +1085,7 @@ class Machine:
 
     def memory_read(self, address: int) -> int:
         """Read one RAM byte; raises ValueError for out-of-range addresses."""
+        _require_int(address, "RAM address")
         if not 0 <= address < RAM_SIZE:
             msg = f"RAM address 0x{address:X} is out of range (0x000-0xFFF)"
             raise ValueError(msg)
@@ -1041,6 +1096,8 @@ class Machine:
 
         Raises ValueError if the range falls outside 0x000-0xFFF.
         """
+        _require_int(start, "RAM range start")
+        _require_int(length, "RAM range length")
         if length < 0 or start < 0 or start + length > RAM_SIZE:
             msg = f"invalid RAM range: start=0x{start:X}, length={length}"
             raise ValueError(msg)

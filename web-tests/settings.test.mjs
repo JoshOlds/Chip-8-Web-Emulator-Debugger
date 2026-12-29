@@ -93,7 +93,29 @@ test('displaySizePct round-trips and rejects out-of-range values', () => {
   assert.equal(store.load().displaySizePct, 100);
   assert.equal(store.save({ displaySizePct: 50 }).settings.displaySizePct, 50);
   assert.equal(store.load().displaySizePct, 50);
-  assert.equal(store.save({ displaySizePct: 10 }).settings.displaySizePct, 100);
-  assert.equal(store.save({ displaySizePct: 150 }).settings.displaySizePct, 100);
-  assert.equal(store.save({ displaySizePct: 50.5 }).settings.displaySizePct, 100);
+  // Invalid values keep the current stored value (50), not the default.
+  assert.equal(store.save({ displaySizePct: 10 }).settings.displaySizePct, 50);
+  assert.equal(store.save({ displaySizePct: 150 }).settings.displaySizePct, 50);
+  assert.equal(store.save({ displaySizePct: 50.5 }).settings.displaySizePct, 50);
+  assert.equal(store.load().displaySizePct, 50);
+});
+
+test('invalid save keeps the previously stored valid value', () => {
+  const store = new SettingsStore(makeStorage());
+  store.save({ speed: 3.5 });
+  const result = store.save({ speed: 999 });
+  assert.equal(result.ok, false);
+  assert.equal(result.settings.speed, 3.5);
+  assert.equal(store.load().speed, 3.5);
+});
+
+test('non-numeric speed/tick values are rejected, not coerced', () => {
+  const store = new SettingsStore(makeStorage());
+  store.save({ speed: 2, tickRateHz: 120 });
+  assert.equal(store.save({ speed: true }).ok, false);
+  assert.equal(store.load().speed, 2);
+  assert.equal(store.save({ speed: '3' }).ok, false);
+  assert.equal(store.load().speed, 2);
+  assert.equal(store.save({ tickRateHz: '120' }).ok, false);
+  assert.equal(store.load().tickRateHz, 120);
 });

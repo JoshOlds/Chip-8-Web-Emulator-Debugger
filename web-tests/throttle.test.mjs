@@ -20,6 +20,14 @@ test('force makes the next refresh immediate, once', () => {
   assert.equal(gate.shouldRefresh(30, true), false);
 });
 
+test('force does not leak through a non-running call', () => {
+  const gate = new RefreshGate(100);
+  gate.shouldRefresh(0, true);
+  gate.force();
+  assert.equal(gate.shouldRefresh(10, false), true); // consumes the force
+  assert.equal(gate.shouldRefresh(20, true), false); // throttled again
+});
+
 test('non-running callers refresh every tick regardless of the interval', () => {
   const gate = new RefreshGate(100);
   assert.equal(gate.shouldRefresh(0, false), true);

@@ -47,6 +47,11 @@ header h1 {
   color: var(--muted);
 }
 
+#version {
+  color: var(--muted);
+  margin-left: auto;
+}
+
 main {
   display: flex;
   gap: 1rem;

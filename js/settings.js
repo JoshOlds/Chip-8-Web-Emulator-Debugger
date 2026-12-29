@@ -1,10 +1,10 @@
 // js/settings.js — settings persistence in localStorage with per-field
 // validation and corruption fallback (settings-persistence spec).
 //
-// Validation bounds mirror the core settings schema (core/settings.py and
-// machine.py speed bounds); the machine re-validates at apply time, so the
-// mirror cannot silently drift into a wrong effective speed. Storage is
-// injected, so tests use a fake and the app uses localStorage.
+// Validation bounds mirror the core's bounds (machine.py speed and tick
+// limits); the machine re-validates at apply time, so the mirror cannot
+// silently drift into a wrong effective speed. Storage is injected, so
+// tests use a fake and the app uses localStorage.
 
 export const PANEL_IDS = [
   'registers',
@@ -39,17 +39,25 @@ function freshDefaults() {
   return { ...DEFAULT_SETTINGS, panelsOpen: [...DEFAULT_SETTINGS.panelsOpen] };
 }
 
-// Per-field validation: an invalid field falls back to its default
-// individually; nothing is rejected wholesale. `ok` reports whether every
-// provided field was valid (the UI can surface a gentle note when false).
-function validateWithOk(partial) {
-  const settings = freshDefaults();
+// Per-field validation: an invalid field falls back to the base value
+// individually (defaults for load/validateSettings, the current stored
+// settings for save — so a bad input never destroys a valid stored value);
+// nothing is rejected wholesale. `ok` reports whether every provided field
+// was valid (the UI can surface a gentle note when false).
+function validateWithOk(partial, base = freshDefaults()) {
+  const settings = { ...base, panelsOpen: [...base.panelsOpen] };
   let ok = true;
   if (partial && typeof partial === 'object' && !Array.isArray(partial)) {
     if (partial.speed !== undefined) {
-      const speed = Number(partial.speed);
-      if (Number.isFinite(speed) && speed >= MIN_SPEED && speed <= MAX_SPEED) {
-        settings.speed = speed;
+      // Strict numeric type: bools and strings are rejected, matching the
+      // core's validators (Number(true) === 1 must not silently apply).
+      if (
+        typeof partial.speed === 'number' &&
+        Number.isFinite(partial.speed) &&
+        partial.speed >= MIN_SPEED &&
+        partial.speed <= MAX_SPEED
+      ) {
+        settings.speed = partial.speed;
       } else {
         ok = false;
       }
@@ -62,9 +70,13 @@ function validateWithOk(partial) {
       }
     }
     if (partial.tickRateHz !== undefined) {
-      const hz = Number(partial.tickRateHz);
-      if (Number.isInteger(hz) && hz >= MIN_TICK_RATE_HZ && hz <= MAX_TICK_RATE_HZ) {
-        settings.tickRateHz = hz;
+      if (
+        typeof partial.tickRateHz === 'number' &&
+        Number.isInteger(partial.tickRateHz) &&
+        partial.tickRateHz >= MIN_TICK_RATE_HZ &&
+        partial.tickRateHz <= MAX_TICK_RATE_HZ
+      ) {
+        settings.tickRateHz = partial.tickRateHz;
       } else {
         ok = false;
       }
@@ -77,13 +89,13 @@ function validateWithOk(partial) {
       }
     }
     if (partial.displaySizePct !== undefined) {
-      const pct = Number(partial.displaySizePct);
       if (
-        Number.isInteger(pct) &&
-        pct >= MIN_DISPLAY_SIZE_PCT &&
-        pct <= MAX_DISPLAY_SIZE_PCT
+        typeof partial.displaySizePct === 'number' &&
+        Number.isInteger(partial.displaySizePct) &&
+        partial.displaySizePct >= MIN_DISPLAY_SIZE_PCT &&
+        partial.displaySizePct <= MAX_DISPLAY_SIZE_PCT
       ) {
-        settings.displaySizePct = pct;
+        settings.displaySizePct = partial.displaySizePct;
       } else {
         ok = false;
       }
@@ -142,13 +154,14 @@ export class SettingsStore {
 
   /**
    * Merge `partial` over the current settings, validate per field, persist,
-   * and return { ok, settings }. `ok` is false when any provided field fell
-   * back to its default; the merged-valid result is always persisted.
+   * and return { ok, settings }. `ok` is false when any provided field was
+   * invalid; invalid fields keep their current stored value instead of
+   * resetting to a default. The merged-valid result is always persisted.
    */
   save(partial) {
     const current = this.load();
     const merged = { ...current, ...(partial && typeof partial === 'object' ? partial : {}) };
-    const { ok, settings } = validateWithOk(merged);
+    const { ok, settings } = validateWithOk(merged, current);
     try {
       this.#storage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {

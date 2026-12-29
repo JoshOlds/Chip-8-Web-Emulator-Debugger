@@ -77,9 +77,32 @@ class WatchTarget:
     """Target index: a V-register number (0-15), always 0 for the index
     register, or the RAM address (0x000-0xFFF) for memory targets."""
 
+    def __post_init__(self) -> None:
+        # Validate even direct construction, not just the classmethod
+        # constructors: bool/non-int indices and out-of-range values raise
+        # ValueError here too, so an invalid target can never be stored.
+        if not isinstance(self.kind, WatchTargetKind):
+            msg = f"watch target kind must be a WatchTargetKind, got {self.kind!r}"
+            raise ValueError(msg)
+        if isinstance(self.index, bool) or not isinstance(self.index, int):
+            msg = f"watch target index must be an integer, got {self.index!r}"
+            raise ValueError(msg)
+        if self.kind is WatchTargetKind.V_REGISTER and not 0 <= self.index < V_REGISTER_COUNT:
+            msg = f"V-register index {self.index} is out of range (0-15)"
+            raise ValueError(msg)
+        if self.kind is WatchTargetKind.INDEX_REGISTER and self.index != 0:
+            msg = f"index register target index must be 0, got {self.index}"
+            raise ValueError(msg)
+        if self.kind is WatchTargetKind.MEMORY and not 0 <= self.index <= RAM_MAX_ADDRESS:
+            msg = f"RAM address 0x{self.index:X} is out of range (0x000-0xFFF)"
+            raise ValueError(msg)
+
     @classmethod
     def register(cls, x: int) -> WatchTarget:
         """Watch V-register `x` (0-15)."""
+        if isinstance(x, bool) or not isinstance(x, int):
+            msg = f"V-register index must be an integer, got {x!r}"
+            raise ValueError(msg)
         if not 0 <= x < V_REGISTER_COUNT:
             msg = f"V-register index {x} is out of range (0-15)"
             raise ValueError(msg)
@@ -93,6 +116,9 @@ class WatchTarget:
     @classmethod
     def memory(cls, address: int) -> WatchTarget:
         """Watch the RAM byte at `address` (0x000-0xFFF)."""
+        if isinstance(address, bool) or not isinstance(address, int):
+            msg = f"RAM address must be an integer, got {address!r}"
+            raise ValueError(msg)
         if not 0 <= address <= RAM_MAX_ADDRESS:
             msg = f"RAM address 0x{address:X} is out of range (0x000-0xFFF)"
             raise ValueError(msg)

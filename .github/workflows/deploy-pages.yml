@@ -16,6 +16,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Python dev tools
+        run: pip install pytest==9.2.0 ruff==0.17.7
+
+      - name: Python tests
+        run: pytest
+
+      - name: Ruff lint and format check
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: JavaScript unit tests
+        run: npm test
+
+      - name: Node/Pyodide smoke test
+        run: npm run smoke
+
+  e2e:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright e2e tests
+        run: npm run test:e2e
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -34,13 +96,14 @@ jobs:
 
           cp index.html dist/index.html
           cp -R css js chip8 roms vendor dist/
-          cp LICENSE THIRD_PARTY_NOTICES.md dist/
+          cp LICENSE THIRD_PARTY_NOTICES.md package.json dist/
           touch dist/.nojekyll
 
           test -f dist/index.html
           test -f dist/js/app.js
           test -f dist/vendor/pyodide/pyodide.js
           test -f dist/roms/roms.json
+          test -f dist/package.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -52,7 +115,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, test, e2e]
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

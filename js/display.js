@@ -50,7 +50,10 @@ export function renderDisplay(ctx, displayBytes, layout, mode, options = {}) {
   const source = createOffscreen(BASE_WIDTH, BASE_HEIGHT);
   const sourceCtx = source.getContext('2d');
   const image = ctx.createImageData(BASE_WIDTH, BASE_HEIGHT);
-  for (let i = 0; i < displayBytes.length; i += 1) {
+  // Clamp to the 64x32 frame: a short buffer leaves the rest blank (the
+  // background fill above) and a long buffer never writes past ImageData.
+  const count = Math.min(displayBytes.length, BASE_WIDTH * BASE_HEIGHT);
+  for (let i = 0; i < count; i += 1) {
     const rgb = displayBytes[i] === 1 ? FOREGROUND_RGB : BACKGROUND_RGB;
     const o = i * 4;
     image.data[o] = rgb[0];
